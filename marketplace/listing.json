@@ -7,7 +7,7 @@
     "mainImage": { "file": "images/main.png", "alt": "Connect Ignition to Fuuz: three Ignition sites linked to Fuuz" },
     "description": [
       "Connect Ignition to Fuuz is a hands-on course in the Fuuz LMS for Ignition developers, Fuuz developers and architects. Ignition runs the site. Fuuz runs the operational apps across every site. Learners link the two, then read, follow and write Ignition tags from Fuuz, and show Fuuz data on Ignition screens.",
-      "This listing installs the starter package: two data models, two flows, one screen and two example orders. It works with any Fuuz app. The tags and the Perspective project for the course's machine come in the course files zip, linked on the Documentation page.",
+      "This listing installs the starter package: two data models, two flows, one screen and two example orders. It works with any Fuuz app. The tags and the Perspective project for the course's machine come in the course files zip. Module 3 of the course has the download link.",
       "Part 2 of the course is an example with a manufacturing execution system (MES): a packaging line with four machines, its tags and Perspective project, and the Ignition add-on for the MES Developer Course app.",
       "Every machine is simulated by Fuuz Kojo, part of the Factory Simulation Suite, so no plant equipment is needed."
     ],
@@ -42,9 +42,9 @@
       "For part 2: a Fuuz app with the finished MES Developer Course: built in its labs, or installed from its course, Solution and Andon Add-on packages"
     ],
     "steps": [
-      { "text": "Download the course files zip from the link on the Documentation page, and unpack it. Leave the Ignition project zips inside it packed: Ignition imports them as they are.", "image": "" },
       { "text": "Open the course Connect Ignition to Fuuz in the Fuuz LMS and start with module 1.", "image": "" },
-      { "text": "In module 3, get the Fuuz module from fuuz.com/platform/ignition, install it and the Ignition driver, then import filler-tags.json and training-project.zip from the folder part-1.", "image": "" },
+      { "text": "In module 3, download the course files zip from the link in the lesson, and unpack it. Leave the Ignition project zips inside it packed: Ignition imports them as they are.", "image": "" },
+      { "text": "Still in module 3, get the Fuuz module from fuuz.com/platform/ignition, install it and the Ignition driver, then import filler-tags.json and training-project.zip from the folder part-1.", "image": "" },
       { "text": "In module 5, install this starter package in your Fuuz app and create the tag subscriptions.", "image": "" },
       { "text": "For the MES example in modules 11 and 12, use the files in the folder part-2.", "image": "" }
     ],

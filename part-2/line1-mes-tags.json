@@ -1,0 +1,111 @@
+{
+ "name": "",
+ "tagType": "Provider",
+ "tags": [
+  {
+   "name": "MES",
+   "tagType": "Folder",
+   "tags": [
+    {
+     "name": "Connected",
+     "tagType": "AtomicTag",
+     "valueSource": "memory",
+     "dataType": "Boolean",
+     "value": false
+    },
+    {
+     "name": "LastAnswer",
+     "tagType": "AtomicTag",
+     "valueSource": "memory",
+     "dataType": "DateTime"
+    },
+    {
+     "name": "LastError",
+     "tagType": "AtomicTag",
+     "valueSource": "memory",
+     "dataType": "String",
+     "value": ""
+    },
+    {
+     "name": "Machines",
+     "tagType": "AtomicTag",
+     "valueSource": "memory",
+     "dataType": "DataSet"
+    },
+    {
+     "name": "Loaded",
+     "tagType": "AtomicTag",
+     "valueSource": "memory",
+     "dataType": "DataSet"
+    },
+    {
+     "name": "Released",
+     "tagType": "AtomicTag",
+     "valueSource": "memory",
+     "dataType": "DataSet"
+    },
+    {
+     "name": "Calls",
+     "tagType": "AtomicTag",
+     "valueSource": "memory",
+     "dataType": "DataSet"
+    },
+    {
+     "name": "Reasons",
+     "tagType": "AtomicTag",
+     "valueSource": "memory",
+     "dataType": "DataSet"
+    },
+    {
+     "name": "Shift",
+     "tagType": "Folder",
+     "tags": [
+      {
+       "name": "Name",
+       "tagType": "AtomicTag",
+       "valueSource": "memory",
+       "dataType": "String",
+       "value": ""
+      },
+      {
+       "name": "Start",
+       "tagType": "AtomicTag",
+       "valueSource": "memory",
+       "dataType": "DateTime"
+      },
+      {
+       "name": "End",
+       "tagType": "AtomicTag",
+       "valueSource": "memory",
+       "dataType": "DateTime"
+      },
+      {
+       "name": "LastAnswer",
+       "tagType": "AtomicTag",
+       "valueSource": "memory",
+       "dataType": "DateTime"
+      },
+      {
+       "name": "Machines",
+       "tagType": "AtomicTag",
+       "valueSource": "memory",
+       "dataType": "DataSet"
+      },
+      {
+       "name": "Stops",
+       "tagType": "AtomicTag",
+       "valueSource": "memory",
+       "dataType": "DataSet"
+      },
+      {
+       "name": "Results",
+       "tagType": "AtomicTag",
+       "valueSource": "memory",
+       "dataType": "DataSet"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

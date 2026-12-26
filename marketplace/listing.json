@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "visibility": "public",
+  "overview": {
+    "tagline": "The Ignition projects, tags and Fuuz packages for the course Connect Ignition to Fuuz, in one download.",
+    "categories": ["Developer tools", "Manufacturing"],
+    "mainImage": { "file": "images/main.png", "alt": "Connect Ignition to Fuuz: three Ignition sites linked to Fuuz" },
+    "description": [
+      "Connect Ignition to Fuuz is a hands-on course in the Fuuz LMS for Ignition developers, Fuuz developers and architects. Ignition runs the site. Fuuz runs the operational apps across every site. Learners link the two, then read, follow and write Ignition tags from Fuuz, and show Fuuz data on Ignition screens.",
+      "This download holds every file the labs use. Part 1 works with any Fuuz app: tags and a Perspective project for one machine, and a Fuuz starter package with two data models, two flows, one screen and two example orders.",
+      "Part 2 is an example with a manufacturing execution system (MES): a packaging line with four machines, its tags and Perspective project, and the Ignition add-on for the MES Developer Course app.",
+      "Every machine is simulated by Fuuz Kojo, part of the Factory Simulation Suite, so no plant equipment is needed."
+    ],
+    "highlights": [
+      { "title": "One download for every lab", "body": "Ignition tags, Perspective projects, Fuuz packages and tag subscriptions, sorted by part. Each lesson names the file it uses." },
+      { "title": "Works with any Fuuz app", "body": "Part 1 needs no MES. Its starter package saves live tag values, and sends a speed target back to Ignition within set limits." },
+      { "title": "A full line to learn from", "body": "Part 2 brings four different machines to one standard in Ignition, then feeds the MES Developer Course app without changing it." }
+    ],
+    "screenshots": [
+      { "file": "images/screenshot-1.png", "caption": "The filler's Ignition screen after module 7: machine values next to the order, product and limits from Fuuz" }
+    ]
+  },
+  "pricing": { "model": "free", "detail": "Free to use for learning Fuuz." },
+  "support": {
+    "email": "sales@fuuz.com",
+    "url": "",
+    "sla": "No service level agreement. Questions and issues through the Fuuz Community.",
+    "phone": ""
+  },
+  "security": {
+    "residency": "Only in your own Ignition gateway and Fuuz environment",
+    "external": false,
+    "externalDetail": "",
+    "certs": "",
+    "notes": "Course material with example data and no credentials. Install it in a training or sandbox application, not production."
+  },
+  "install": {
+    "prerequisites": [
+      "Ignition 8.3 or later, with Perspective, the Designer and administrator access. Trial mode works for the course.",
+      "A Fuuz environment on 2026.12 or later that you can build in, with a Fuuz Device Gateway",
+      "Fuuz Kojo, from the Factory Simulation Suite listing, for the simulated machines",
+      "For part 2: the MES Developer Course app with its starter, solution and andon packages"
+    ],
+    "steps": [
+      { "text": "Download the course files and unpack the zip. Leave the Ignition project zips inside it packed: Ignition imports them as they are.", "image": "" },
+      { "text": "Open the course Connect Ignition to Fuuz in the Fuuz LMS and start with module 1.", "image": "" },
+      { "text": "In module 3, install the Fuuz module and the Ignition driver, then import filler-tags.json and training-project.zip from the folder part-1.", "image": "" },
+      { "text": "In module 5, install the starter package and create the tag subscriptions.", "image": "" },
+      { "text": "For the MES example in modules 11 and 12, use the files in the folder part-2.", "image": "" }
+    ],
+    "after": "After module 3, the filler's screen in Ignition shows live values, and your Ignition gateway is listed as a device in Fuuz."
+  }
+}

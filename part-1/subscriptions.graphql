@@ -1,0 +1,27 @@
+# Module 5: follow the filler's six tags, and run the flow on your gateway.
+# Replace YOUR_GATEWAY_DEVICE_ID and YOUR_GATEWAY_ID, then run this once in the API Explorer.
+mutation {
+  createDeviceSubscription(payload: [
+    { create: { id: "training.filler.State", name: "training.filler.State", deviceGatewayDeviceId: "YOUR_GATEWAY_DEVICE_ID",
+      deviceSubscriptionTypeId: "ignitionTagValues", updateFrequencySeconds: 1, publishLocalOnly: false,
+      configuration: { tagPath: "[default]Training/Filler/State", storeAndForward: false, continuousValues: false } } }
+    { create: { id: "training.filler.Speed", name: "training.filler.Speed", deviceGatewayDeviceId: "YOUR_GATEWAY_DEVICE_ID",
+      deviceSubscriptionTypeId: "ignitionTagValues", updateFrequencySeconds: 5, publishLocalOnly: false,
+      configuration: { tagPath: "[default]Training/Filler/Speed", storeAndForward: false, continuousValues: false } } }
+    { create: { id: "training.filler.GoodCount", name: "training.filler.GoodCount", deviceGatewayDeviceId: "YOUR_GATEWAY_DEVICE_ID",
+      deviceSubscriptionTypeId: "ignitionTagValues", updateFrequencySeconds: 5, publishLocalOnly: false,
+      configuration: { tagPath: "[default]Training/Filler/GoodCount", storeAndForward: false, continuousValues: false } } }
+    { create: { id: "training.filler.RejectCount", name: "training.filler.RejectCount", deviceGatewayDeviceId: "YOUR_GATEWAY_DEVICE_ID",
+      deviceSubscriptionTypeId: "ignitionTagValues", updateFrequencySeconds: 5, publishLocalOnly: false,
+      configuration: { tagPath: "[default]Training/Filler/RejectCount", storeAndForward: false, continuousValues: false } } }
+    { create: { id: "training.filler.FillVolume", name: "training.filler.FillVolume", deviceGatewayDeviceId: "YOUR_GATEWAY_DEVICE_ID",
+      deviceSubscriptionTypeId: "ignitionTagValues", updateFrequencySeconds: 5, publishLocalOnly: false,
+      configuration: { tagPath: "[default]Training/Filler/FillVolume", storeAndForward: false, continuousValues: false } } }
+    { create: { id: "training.filler.ProductTemp", name: "training.filler.ProductTemp", deviceGatewayDeviceId: "YOUR_GATEWAY_DEVICE_ID",
+      deviceSubscriptionTypeId: "ignitionTagValues", updateFrequencySeconds: 5, publishLocalOnly: false,
+      configuration: { tagPath: "[default]Training/Filler/ProductTemp", storeAndForward: false, continuousValues: false } } }
+  ]) { id }
+  createDeviceGatewayDataFlow(payload: [
+    { create: { id: "YOUR_GATEWAY_ID-ignitionTrainingSaveTagValues", deviceGatewayId: "YOUR_GATEWAY_ID", dataFlowId: "ignitionTrainingSaveTagValues" } }
+  ]) { id }
+}

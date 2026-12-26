@@ -1,0 +1,866 @@
+{
+ "name": "",
+ "tagType": "Provider",
+ "tags": [
+  {
+   "name": "_types_",
+   "tagType": "Folder",
+   "tags": [
+    {
+     "name": "Line1",
+     "tagType": "Folder",
+     "tags": [
+      {
+       "name": "PackML Machine",
+       "tagType": "UdtType",
+       "tags": [
+        {
+         "name": "StateRaw",
+         "tagType": "AtomicTag",
+         "valueSource": "opc",
+         "dataType": "String",
+         "opcServer": "Kojo Food Plant",
+         "opcItemPath": {
+          "bindType": "parameter",
+          "binding": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-PACKAGING/LINE-FILL1/{Node}/Mirror/StateCurrentText"
+         }
+        },
+        {
+         "name": "ModeRaw",
+         "tagType": "AtomicTag",
+         "valueSource": "opc",
+         "dataType": "Int4",
+         "opcServer": "Kojo Food Plant",
+         "opcItemPath": {
+          "bindType": "parameter",
+          "binding": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-PACKAGING/LINE-FILL1/{Node}/Mirror/UnitModeCurrent"
+         }
+        },
+        {
+         "name": "State",
+         "tagType": "AtomicTag",
+         "valueSource": "expr",
+         "dataType": "String",
+         "expression": "upper({[.]StateRaw})"
+        },
+        {
+         "name": "Mode",
+         "tagType": "AtomicTag",
+         "valueSource": "expr",
+         "dataType": "String",
+         "expression": "case({[.]ModeRaw}, 1, 'PRODUCTION', 2, 'MAINTENANCE', 3, 'MANUAL', 'MANUAL')"
+        },
+        {
+         "name": "Aborted",
+         "tagType": "AtomicTag",
+         "valueSource": "expr",
+         "dataType": "Boolean",
+         "expression": "{[.]State} = 'ABORTED'",
+         "alarms": [
+          {
+           "name": "Machine aborted",
+           "mode": "Equality",
+           "setpointA": 1.0,
+           "priority": "Critical",
+           "displayPath": {
+            "bindType": "Expression",
+            "value": "{InstanceName} + ' aborted'"
+           }
+          }
+         ]
+        },
+        {
+         "name": "Count",
+         "tagType": "Folder",
+         "tags": [
+          {
+           "name": "Good",
+           "tagType": "AtomicTag",
+           "valueSource": "opc",
+           "dataType": "Int4",
+           "opcServer": "Kojo Food Plant",
+           "opcItemPath": {
+            "bindType": "parameter",
+            "binding": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-PACKAGING/LINE-FILL1/{Node}/Mes/GoodCount"
+           }
+          },
+          {
+           "name": "Reject",
+           "tagType": "AtomicTag",
+           "valueSource": "opc",
+           "dataType": "Int4",
+           "opcServer": "Kojo Food Plant",
+           "opcItemPath": {
+            "bindType": "parameter",
+            "binding": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-PACKAGING/LINE-FILL1/{Node}/Mirror/ProdDefectiveCount"
+           }
+          }
+         ]
+        },
+        {
+         "name": "Report",
+         "tagType": "Folder",
+         "tags": [
+          {
+           "name": "Good",
+           "tagType": "AtomicTag",
+           "valueSource": "expr",
+           "dataType": "Int4",
+           "expression": "{[.]../Count/Good}",
+           "executionMode": "FixedRate",
+           "executionRate": 5000
+          },
+          {
+           "name": "Reject",
+           "tagType": "AtomicTag",
+           "valueSource": "expr",
+           "dataType": "Int4",
+           "expression": "{[.]../Count/Reject}",
+           "executionMode": "FixedRate",
+           "executionRate": 5000
+          },
+          {
+           "name": "Heartbeat",
+           "tagType": "AtomicTag",
+           "valueSource": "expr",
+           "dataType": "Int4",
+           "expression": "{[.]../Health/Heartbeat}",
+           "executionMode": "FixedRate",
+           "executionRate": 10000
+          },
+          {
+           "name": "Snapshot",
+           "tagType": "AtomicTag",
+           "valueSource": "expr",
+           "dataType": "String",
+           "expression": "if(!isGood({[.]../StateRaw}) && dateDiff({[.]../StateRaw.Timestamp}, now(0), 'second') >= 20, 'LOST|' + dateFormat(now(0), 'HHmmss'), {[.]../State} + '|' + {[.]../Mode} + '|' + {[.]../Fault/Code} + '|' + {[.]../Health/Heartbeat} + '|' + {[.]../Count/Reject} + '|' + {[.]../Count/Good})",
+           "executionMode": "FixedRate",
+           "executionRate": 10000
+          }
+         ]
+        },
+        {
+         "name": "Fault",
+         "tagType": "Folder",
+         "tags": [
+          {
+           "name": "Code",
+           "tagType": "AtomicTag",
+           "valueSource": "opc",
+           "dataType": "Int4",
+           "opcServer": "Kojo Food Plant",
+           "opcItemPath": {
+            "bindType": "parameter",
+            "binding": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-PACKAGING/LINE-FILL1/{Node}/Mirror/StopReasonId"
+           },
+           "alarms": [
+            {
+             "name": "Machine fault",
+             "mode": "AboveValue",
+             "setpointA": 0.5,
+             "priority": "High",
+             "enabled": {
+              "bindType": "Expression",
+              "value": "{[.]../State} != 'EXECUTE'"
+             },
+             "displayPath": {
+              "bindType": "Expression",
+              "value": "{InstanceName} + ' fault ' + {[.]Code}"
+             }
+            }
+           ]
+          },
+          {
+           "name": "Text",
+           "tagType": "AtomicTag",
+           "valueSource": "opc",
+           "dataType": "String",
+           "opcServer": "Kojo Food Plant",
+           "opcItemPath": {
+            "bindType": "parameter",
+            "binding": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-PACKAGING/LINE-FILL1/{Node}/Mirror/StopReasonMessage"
+           }
+          }
+         ]
+        },
+        {
+         "name": "Flow",
+         "tagType": "Folder",
+         "tags": [
+          {
+           "name": "Blocked",
+           "tagType": "AtomicTag",
+           "valueSource": "opc",
+           "dataType": "Boolean",
+           "opcServer": "Kojo Food Plant",
+           "opcItemPath": {
+            "bindType": "parameter",
+            "binding": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-PACKAGING/LINE-FILL1/{Node}/Mirror/EquipmentBlocked"
+           }
+          },
+          {
+           "name": "Starved",
+           "tagType": "AtomicTag",
+           "valueSource": "opc",
+           "dataType": "Boolean",
+           "opcServer": "Kojo Food Plant",
+           "opcItemPath": {
+            "bindType": "parameter",
+            "binding": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-PACKAGING/LINE-FILL1/{Node}/Mirror/EquipmentStarved"
+           }
+          }
+         ]
+        },
+        {
+         "name": "Rate",
+         "tagType": "Folder",
+         "tags": [
+          {
+           "name": "CurrentSpeed",
+           "tagType": "AtomicTag",
+           "valueSource": "opc",
+           "dataType": "Float4",
+           "opcServer": "Kojo Food Plant",
+           "opcItemPath": {
+            "bindType": "parameter",
+            "binding": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-PACKAGING/LINE-FILL1/{Node}/Mirror/CurMachSpeed"
+           }
+          },
+          {
+           "name": "SetSpeed",
+           "tagType": "AtomicTag",
+           "valueSource": "opc",
+           "dataType": "Float4",
+           "opcServer": "Kojo Food Plant",
+           "opcItemPath": {
+            "bindType": "parameter",
+            "binding": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-PACKAGING/LINE-FILL1/{Node}/Mirror/MachSpeed"
+           }
+          }
+         ]
+        },
+        {
+         "name": "Order",
+         "tagType": "Folder",
+         "tags": [
+          {
+           "name": "Number",
+           "tagType": "AtomicTag",
+           "valueSource": "opc",
+           "dataType": "String",
+           "opcServer": "Kojo Food Plant",
+           "opcItemPath": {
+            "bindType": "parameter",
+            "binding": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-PACKAGING/LINE-FILL1/{Node}/Mes/OrderNumber"
+           }
+          },
+          {
+           "name": "Product",
+           "tagType": "AtomicTag",
+           "valueSource": "opc",
+           "dataType": "String",
+           "opcServer": "Kojo Food Plant",
+           "opcItemPath": {
+            "bindType": "parameter",
+            "binding": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-PACKAGING/LINE-FILL1/{Node}/Mes/OrderProduct"
+           }
+          },
+          {
+           "name": "IdealCycleTime",
+           "tagType": "AtomicTag",
+           "valueSource": "opc",
+           "dataType": "Float4",
+           "opcServer": "Kojo Food Plant",
+           "opcItemPath": {
+            "bindType": "parameter",
+            "binding": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-PACKAGING/LINE-FILL1/{Node}/Mes/OrderIdealCycleTime"
+           }
+          }
+         ]
+        },
+        {
+         "name": "Mes",
+         "tagType": "Folder",
+         "tags": [
+          {
+           "name": "OrderReq",
+           "tagType": "AtomicTag",
+           "valueSource": "opc",
+           "dataType": "Boolean",
+           "opcServer": "Kojo Food Plant",
+           "opcItemPath": {
+            "bindType": "parameter",
+            "binding": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-PACKAGING/LINE-FILL1/{Node}/Mes/OrderReq"
+           }
+          },
+          {
+           "name": "OrderAck",
+           "tagType": "AtomicTag",
+           "valueSource": "opc",
+           "dataType": "Boolean",
+           "opcServer": "Kojo Food Plant",
+           "opcItemPath": {
+            "bindType": "parameter",
+            "binding": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-PACKAGING/LINE-FILL1/{Node}/Mes/OrderAck"
+           }
+          },
+          {
+           "name": "AndonLight",
+           "tagType": "AtomicTag",
+           "valueSource": "opc",
+           "dataType": "String",
+           "opcServer": "Kojo Food Plant",
+           "opcItemPath": {
+            "bindType": "parameter",
+            "binding": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-PACKAGING/LINE-FILL1/{Node}/Mes/AndonLight"
+           }
+          }
+         ]
+        },
+        {
+         "name": "Health",
+         "tagType": "Folder",
+         "tags": [
+          {
+           "name": "Heartbeat",
+           "tagType": "AtomicTag",
+           "valueSource": "opc",
+           "dataType": "Int4",
+           "opcServer": "Kojo Food Plant",
+           "opcItemPath": {
+            "bindType": "parameter",
+            "binding": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-PACKAGING/LINE-FILL1/{Node}/Mes/Heartbeat"
+           }
+          }
+         ]
+        }
+       ],
+       "parameters": {
+        "Node": {
+         "dataType": "String",
+         "value": ""
+        }
+       }
+      },
+      {
+       "name": "ControlLogix Machine",
+       "tagType": "UdtType",
+       "tags": [
+        {
+         "name": "Raw",
+         "tagType": "Folder",
+         "tags": [
+          {
+           "name": "State",
+           "tagType": "AtomicTag",
+           "valueSource": "opc",
+           "dataType": "Int4",
+           "opcServer": "Ignition OPC UA Server",
+           "opcItemPath": {
+            "bindType": "parameter",
+            "binding": "ns=1;s=[{Device}]Line.State"
+           }
+          },
+          {
+           "name": "AlarmCode",
+           "tagType": "AtomicTag",
+           "valueSource": "opc",
+           "dataType": "Int4",
+           "opcServer": "Ignition OPC UA Server",
+           "opcItemPath": {
+            "bindType": "parameter",
+            "binding": "ns=1;s=[{Device}]AlarmCode"
+           }
+          },
+          {
+           "name": "FaultCode",
+           "tagType": "AtomicTag",
+           "valueSource": "opc",
+           "dataType": "Int4",
+           "opcServer": "Ignition OPC UA Server",
+           "opcItemPath": {
+            "bindType": "parameter",
+            "binding": "ns=1;s=[{Device}]Line.FaultCode"
+           }
+          },
+          {
+           "name": "Mode",
+           "tagType": "AtomicTag",
+           "valueSource": "opc",
+           "dataType": "Int4",
+           "opcServer": "Ignition OPC UA Server",
+           "opcItemPath": {
+            "bindType": "parameter",
+            "binding": "ns=1;s=[{Device}]HMI_Mode"
+           }
+          },
+          {
+           "name": "Starved",
+           "tagType": "AtomicTag",
+           "valueSource": "opc",
+           "dataType": "Boolean",
+           "opcServer": "Ignition OPC UA Server",
+           "opcItemPath": {
+            "bindType": "parameter",
+            "binding": "ns=1;s=[{Device}]Line.Starved"
+           }
+          },
+          {
+           "name": "Blocked",
+           "tagType": "AtomicTag",
+           "valueSource": "opc",
+           "dataType": "Boolean",
+           "opcServer": "Ignition OPC UA Server",
+           "opcItemPath": {
+            "bindType": "parameter",
+            "binding": "ns=1;s=[{Device}]Line.Blocked"
+           }
+          }
+         ]
+        },
+        {
+         "name": "Oem",
+         "tagType": "AtomicTag",
+         "valueSource": "expr",
+         "dataType": "Int4",
+         "expression": "if({[.]Raw/AlarmCode} != 0, {[.]Raw/AlarmCode}, {[.]Raw/FaultCode})"
+        },
+        {
+         "name": "State",
+         "tagType": "AtomicTag",
+         "valueSource": "expr",
+         "dataType": "String",
+         "expression": "if(!isGood({[.]Raw/State}), 'NO DATA', if({[.]Oem} = 1, 'ABORTED', if({[.]Fault/Code} != 0, 'HELD', case({[.]Raw/State}, 0, 'STOPPED', 1, 'EXECUTE', 2, 'IDLE', 3, 'SUSPENDED', 4, 'SUSPENDED', 5, 'HELD', 'STOPPED'))))"
+        },
+        {
+         "name": "Mode",
+         "tagType": "AtomicTag",
+         "valueSource": "expr",
+         "dataType": "String",
+         "expression": "case({[.]Raw/Mode}, 1, 'PRODUCTION', 2, 'MANUAL', 3, 'MAINTENANCE', 'PRODUCTION')"
+        },
+        {
+         "name": "Aborted",
+         "tagType": "AtomicTag",
+         "valueSource": "expr",
+         "dataType": "Boolean",
+         "expression": "{[.]State} = 'ABORTED'",
+         "alarms": [
+          {
+           "name": "Machine aborted",
+           "mode": "Equality",
+           "setpointA": 1.0,
+           "priority": "Critical",
+           "displayPath": {
+            "bindType": "Expression",
+            "value": "{InstanceName} + ' aborted'"
+           }
+          }
+         ]
+        },
+        {
+         "name": "Count",
+         "tagType": "Folder",
+         "tags": [
+          {
+           "name": "Good",
+           "tagType": "AtomicTag",
+           "valueSource": "opc",
+           "dataType": "Int4",
+           "opcServer": "Ignition OPC UA Server",
+           "opcItemPath": {
+            "bindType": "parameter",
+            "binding": "ns=1;s=[{Device}]Line.GoodCount"
+           }
+          },
+          {
+           "name": "Reject",
+           "tagType": "AtomicTag",
+           "valueSource": "opc",
+           "dataType": "Int4",
+           "opcServer": "Ignition OPC UA Server",
+           "opcItemPath": {
+            "bindType": "parameter",
+            "binding": "ns=1;s=[{Device}]Line.RejectCount"
+           }
+          }
+         ]
+        },
+        {
+         "name": "Report",
+         "tagType": "Folder",
+         "tags": [
+          {
+           "name": "Good",
+           "tagType": "AtomicTag",
+           "valueSource": "expr",
+           "dataType": "Int4",
+           "expression": "{[.]../Count/Good}",
+           "executionMode": "FixedRate",
+           "executionRate": 5000
+          },
+          {
+           "name": "Reject",
+           "tagType": "AtomicTag",
+           "valueSource": "expr",
+           "dataType": "Int4",
+           "expression": "{[.]../Count/Reject}",
+           "executionMode": "FixedRate",
+           "executionRate": 5000
+          },
+          {
+           "name": "Heartbeat",
+           "tagType": "AtomicTag",
+           "valueSource": "expr",
+           "dataType": "Int4",
+           "expression": "{[.]../Health/Heartbeat}",
+           "executionMode": "FixedRate",
+           "executionRate": 10000
+          },
+          {
+           "name": "Snapshot",
+           "tagType": "AtomicTag",
+           "valueSource": "expr",
+           "dataType": "String",
+           "expression": "if(!isGood({[.]../Raw/State}) && dateDiff({[.]../Raw/State.Timestamp}, now(0), 'second') >= 20, 'LOST|' + dateFormat(now(0), 'HHmmss'), {[.]../State} + '|' + {[.]../Mode} + '|' + {[.]../Fault/Code} + '|' + {[.]../Health/Heartbeat} + '|' + {[.]../Count/Reject} + '|' + {[.]../Count/Good})",
+           "executionMode": "FixedRate",
+           "executionRate": 10000
+          }
+         ]
+        },
+        {
+         "name": "Fault",
+         "tagType": "Folder",
+         "tags": [
+          {
+           "name": "Code",
+           "tagType": "AtomicTag",
+           "valueSource": "expr",
+           "dataType": "Int4",
+           "expression": "if(({[.]../Raw/State} = 5 || {[.]../Oem} = 1 || {[.]../Oem} = 2 || {[.]../Oem} = 420) || {[.]../Raw/State} != 1, case({[.]../Oem}, 1, 1, 2, 2, 101, 110, 120, 101, 204, 204, 210, 210, 420, 420, 0), 0)",
+           "alarms": [
+            {
+             "name": "Machine fault",
+             "mode": "AboveValue",
+             "setpointA": 0.5,
+             "priority": "High",
+             "enabled": {
+              "bindType": "Expression",
+              "value": "{[.]../State} != 'EXECUTE'"
+             },
+             "displayPath": {
+              "bindType": "Expression",
+              "value": "{InstanceName} + ' fault ' + {[.]Code}"
+             }
+            }
+           ]
+          },
+          {
+           "name": "Text",
+           "tagType": "AtomicTag",
+           "valueSource": "expr",
+           "dataType": "String",
+           "expression": "if(!isGood({[.]../Raw/State}), '', case({[.]../Oem}, 0, '', 1, 'Emergency stop pressed', 2, 'Guard door open', 101, 'Motor overload', 120, 'Infeed conveyor jam', 204, 'I/O module fault', 210, 'Air pressure low', 420, 'Controller major fault', 'OEM alarm ' + {[.]../Oem}))"
+          }
+         ]
+        },
+        {
+         "name": "Flow",
+         "tagType": "Folder",
+         "tags": [
+          {
+           "name": "Blocked",
+           "tagType": "AtomicTag",
+           "valueSource": "expr",
+           "dataType": "Boolean",
+           "expression": "{[.]../Raw/Blocked}"
+          },
+          {
+           "name": "Starved",
+           "tagType": "AtomicTag",
+           "valueSource": "expr",
+           "dataType": "Boolean",
+           "expression": "{[.]../Raw/Starved}"
+          }
+         ]
+        },
+        {
+         "name": "Rate",
+         "tagType": "Folder",
+         "tags": [
+          {
+           "name": "CurrentSpeed",
+           "tagType": "AtomicTag",
+           "valueSource": "opc",
+           "dataType": "Float4",
+           "opcServer": "Ignition OPC UA Server",
+           "opcItemPath": {
+            "bindType": "parameter",
+            "binding": "ns=1;s=[{Device}]Line.Speed"
+           }
+          },
+          {
+           "name": "SetSpeed",
+           "tagType": "AtomicTag",
+           "valueSource": "opc",
+           "dataType": "Float4",
+           "opcServer": "Ignition OPC UA Server",
+           "opcItemPath": {
+            "bindType": "parameter",
+            "binding": "ns=1;s=[{Device}]Line.SpeedSP"
+           }
+          }
+         ]
+        },
+        {
+         "name": "Health",
+         "tagType": "Folder",
+         "tags": [
+          {
+           "name": "Heartbeat",
+           "tagType": "AtomicTag",
+           "valueSource": "opc",
+           "dataType": "Int4",
+           "opcServer": "Ignition OPC UA Server",
+           "opcItemPath": {
+            "bindType": "parameter",
+            "binding": "ns=1;s=[{Device}]Heartbeat"
+           }
+          }
+         ]
+        }
+       ],
+       "parameters": {
+        "Device": {
+         "dataType": "String",
+         "value": ""
+        }
+       }
+      },
+      {
+       "name": "Checkweigher",
+       "tagType": "UdtType",
+       "tags": [
+        {
+         "name": "Raw",
+         "tagType": "Folder",
+         "tags": [
+          {
+           "name": "BeltSpeed",
+           "tagType": "AtomicTag",
+           "valueSource": "opc",
+           "dataType": "Float4",
+           "opcServer": "Kojo Food Plant",
+           "opcItemPath": {
+            "bindType": "parameter",
+            "binding": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-PACKAGING/LINE-FILL1/{Node}/BeltSpeed"
+           }
+          },
+          {
+           "name": "RejectBinFull",
+           "tagType": "AtomicTag",
+           "valueSource": "opc",
+           "dataType": "Boolean",
+           "opcServer": "Kojo Food Plant",
+           "opcItemPath": {
+            "bindType": "parameter",
+            "binding": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-PACKAGING/LINE-FILL1/{Node}/RejectBinFull"
+           },
+           "alarms": [
+            {
+             "name": "Reject bin full",
+             "mode": "Equality",
+             "setpointA": 1.0,
+             "priority": "Low"
+            }
+           ]
+          },
+          {
+           "name": "ActualWeight",
+           "tagType": "AtomicTag",
+           "valueSource": "opc",
+           "dataType": "Float4",
+           "opcServer": "Kojo Food Plant",
+           "opcItemPath": {
+            "bindType": "parameter",
+            "binding": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-PACKAGING/LINE-FILL1/{Node}/ActualWeight"
+           }
+          },
+          {
+           "name": "NominalWeight",
+           "tagType": "AtomicTag",
+           "valueSource": "opc",
+           "dataType": "Float4",
+           "opcServer": "Kojo Food Plant",
+           "opcItemPath": {
+            "bindType": "parameter",
+            "binding": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-PACKAGING/LINE-FILL1/{Node}/NominalWeight"
+           }
+          }
+         ]
+        },
+        {
+         "name": "State",
+         "tagType": "AtomicTag",
+         "valueSource": "expr",
+         "dataType": "String",
+         "expression": "if({[.]Raw/BeltSpeed} > 0, 'EXECUTE', 'STOPPED')"
+        },
+        {
+         "name": "Count",
+         "tagType": "Folder",
+         "tags": [
+          {
+           "name": "Good",
+           "tagType": "AtomicTag",
+           "valueSource": "opc",
+           "dataType": "Int8",
+           "opcServer": "Kojo Food Plant",
+           "opcItemPath": {
+            "bindType": "parameter",
+            "binding": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-PACKAGING/LINE-FILL1/{Node}/AcceptCount"
+           }
+          },
+          {
+           "name": "Reject",
+           "tagType": "AtomicTag",
+           "valueSource": "opc",
+           "dataType": "Int8",
+           "opcServer": "Kojo Food Plant",
+           "opcItemPath": {
+            "bindType": "parameter",
+            "binding": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-PACKAGING/LINE-FILL1/{Node}/RejectCount"
+           }
+          }
+         ]
+        },
+        {
+         "name": "Report",
+         "tagType": "Folder",
+         "tags": [
+          {
+           "name": "Good",
+           "tagType": "AtomicTag",
+           "valueSource": "expr",
+           "dataType": "Int8",
+           "expression": "{[.]../Count/Good}",
+           "executionMode": "FixedRate",
+           "executionRate": 5000
+          },
+          {
+           "name": "Reject",
+           "tagType": "AtomicTag",
+           "valueSource": "expr",
+           "dataType": "Int8",
+           "expression": "{[.]../Count/Reject}",
+           "executionMode": "FixedRate",
+           "executionRate": 5000
+          },
+          {
+           "name": "Snapshot",
+           "tagType": "AtomicTag",
+           "valueSource": "expr",
+           "dataType": "String",
+           "expression": "if(!isGood({[.]../Raw/BeltSpeed}) && dateDiff({[.]../Raw/BeltSpeed.Timestamp}, now(0), 'second') >= 20, 'LOST|' + dateFormat(now(0), 'HHmmss'), {[.]../State} + '|' + 'PRODUCTION|0|' + dateFormat(now(), 'HHmmss') + '|' + {[.]../Count/Reject} + '|' + {[.]../Count/Good})",
+           "executionMode": "FixedRate",
+           "executionRate": 10000
+          }
+         ]
+        },
+        {
+         "name": "Rate",
+         "tagType": "Folder",
+         "tags": [
+          {
+           "name": "CurrentSpeed",
+           "tagType": "AtomicTag",
+           "valueSource": "opc",
+           "dataType": "Float4",
+           "opcServer": "Kojo Food Plant",
+           "opcItemPath": {
+            "bindType": "parameter",
+            "binding": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-PACKAGING/LINE-FILL1/{Node}/Throughput"
+           }
+          }
+         ]
+        }
+       ],
+       "parameters": {
+        "Node": {
+         "dataType": "String",
+         "value": ""
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "demo",
+   "tagType": "Folder",
+   "tags": [
+    {
+     "name": "plant1",
+     "tagType": "Folder",
+     "tags": [
+      {
+       "name": "line1",
+       "tagType": "Folder",
+       "tags": [
+        {
+         "name": "m1",
+         "tagType": "UdtInstance",
+         "typeId": "Line1/PackML Machine",
+         "tooltip": "Filler",
+         "parameters": {
+          "Node": {
+           "dataType": "String",
+           "value": "FILLER01"
+          }
+         }
+        },
+        {
+         "name": "m2",
+         "tagType": "UdtInstance",
+         "typeId": "Line1/PackML Machine",
+         "tooltip": "Capper",
+         "parameters": {
+          "Node": {
+           "dataType": "String",
+           "value": "CAPPER01"
+          }
+         }
+        },
+        {
+         "name": "m3",
+         "tagType": "UdtInstance",
+         "typeId": "Line1/ControlLogix Machine",
+         "tooltip": "Case Packer",
+         "parameters": {
+          "Device": {
+           "dataType": "String",
+           "value": "M3_ControlLogix"
+          }
+         }
+        },
+        {
+         "name": "m4",
+         "tagType": "UdtInstance",
+         "typeId": "Line1/Checkweigher",
+         "tooltip": "Checkweigher",
+         "parameters": {
+          "Node": {
+           "dataType": "String",
+           "value": "CW01"
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,160 @@
+{
+ "tags": [
+  {
+   "name": "Training",
+   "tagType": "Folder",
+   "tags": [
+    {
+     "name": "Filler",
+     "tagType": "Folder",
+     "tags": [
+      {
+       "name": "State",
+       "tagType": "AtomicTag",
+       "valueSource": "opc",
+       "dataType": "String",
+       "opcServer": "Kojo Food Plant",
+       "opcItemPath": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-PACKAGING/LINE-FILL1/FILLER01/Mirror/StateCurrentText",
+       "engUnit": "",
+       "documentation": "Machine state"
+      },
+      {
+       "name": "Speed",
+       "tagType": "AtomicTag",
+       "valueSource": "opc",
+       "dataType": "Float4",
+       "opcServer": "Kojo Food Plant",
+       "opcItemPath": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-PACKAGING/LINE-FILL1/FILLER01/Mirror/CurMachSpeed",
+       "engUnit": "Bottles/min",
+       "documentation": "Current speed"
+      },
+      {
+       "name": "GoodCount",
+       "tagType": "AtomicTag",
+       "valueSource": "opc",
+       "dataType": "Int4",
+       "opcServer": "Kojo Food Plant",
+       "opcItemPath": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-PACKAGING/LINE-FILL1/FILLER01/Mes/GoodCount",
+       "engUnit": "Bottles",
+       "documentation": "Good bottles since the counter was last reset"
+      },
+      {
+       "name": "RejectCount",
+       "tagType": "AtomicTag",
+       "valueSource": "opc",
+       "dataType": "Int4",
+       "opcServer": "Kojo Food Plant",
+       "opcItemPath": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-PACKAGING/LINE-FILL1/FILLER01/Mirror/ProdDefectiveCount",
+       "engUnit": "Bottles",
+       "documentation": "Rejected bottles since the counter was last reset"
+      },
+      {
+       "name": "FillVolume",
+       "tagType": "AtomicTag",
+       "valueSource": "opc",
+       "dataType": "Float4",
+       "opcServer": "Kojo Food Plant",
+       "opcItemPath": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-PACKAGING/LINE-FILL1/FILLER01/FillVolume",
+       "engUnit": "mL",
+       "documentation": "Last measured fill volume"
+      },
+      {
+       "name": "ProductTemp",
+       "tagType": "AtomicTag",
+       "valueSource": "opc",
+       "dataType": "Float4",
+       "opcServer": "Kojo Food Plant",
+       "opcItemPath": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-PACKAGING/LINE-FILL1/FILLER01/ProductTemp",
+       "engUnit": "degC",
+       "documentation": "Product temperature"
+      },
+      {
+       "name": "FromFuuz",
+       "tagType": "Folder",
+       "tags": [
+        {
+         "name": "SpeedTarget",
+         "tagType": "AtomicTag",
+         "valueSource": "memory",
+         "dataType": "Float4",
+         "value": 300.0,
+         "engUnit": "Bottles/min",
+         "documentation": "Written by Fuuz in module 6. It isn't connected to the machine."
+        },
+        {
+         "name": "Message",
+         "tagType": "AtomicTag",
+         "valueSource": "memory",
+         "dataType": "String",
+         "value": "",
+         "engUnit": "",
+         "documentation": "Written by Fuuz in module 6"
+        }
+       ]
+      },
+      {
+       "name": "Order",
+       "tagType": "Folder",
+       "tags": [
+        {
+         "name": "Number",
+         "tagType": "AtomicTag",
+         "valueSource": "memory",
+         "dataType": "String",
+         "value": "",
+         "engUnit": "",
+         "documentation": "The order from Fuuz, module 7"
+        },
+        {
+         "name": "Product",
+         "tagType": "AtomicTag",
+         "valueSource": "memory",
+         "dataType": "String",
+         "value": "",
+         "engUnit": "",
+         "documentation": "What the order makes"
+        },
+        {
+         "name": "Quantity",
+         "tagType": "AtomicTag",
+         "valueSource": "memory",
+         "dataType": "Int4",
+         "value": 0,
+         "engUnit": "Bottles",
+         "documentation": "Bottles ordered"
+        },
+        {
+         "name": "FillLow",
+         "tagType": "AtomicTag",
+         "valueSource": "memory",
+         "dataType": "Float4",
+         "value": 0.0,
+         "engUnit": "mL",
+         "documentation": "Lowest fill volume allowed"
+        },
+        {
+         "name": "FillHigh",
+         "tagType": "AtomicTag",
+         "valueSource": "memory",
+         "dataType": "Float4",
+         "value": 0.0,
+         "engUnit": "mL",
+         "documentation": "Highest fill volume allowed"
+        },
+        {
+         "name": "Current",
+         "tagType": "AtomicTag",
+         "valueSource": "memory",
+         "dataType": "Boolean",
+         "value": false,
+         "engUnit": "",
+         "documentation": "True while Fuuz is answering"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

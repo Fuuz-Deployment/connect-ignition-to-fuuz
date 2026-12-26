@@ -12,7 +12,7 @@ Download one zip, unpack it, and keep it at hand. Each lesson names the file it 
 |---|---|---|
 | `filler-tags.json` | Ignition tags for one machine, a bottle filler | Module 3 |
 | `training-project.zip` | An Ignition Perspective project with one screen for that machine | Module 3 |
-| `Connect Ignition to Fuuz Starter@1.1.0.fuuz` | A Fuuz package: two data models, two flows, one screen and two example orders | Module 5 |
+| `Connect Ignition to Fuuz Starter@1.4.0.fuuz` | A Fuuz package: two data models, two flows, one screen and two example orders | Module 5 |
 | `subscriptions.graphql` | The six tag subscriptions for the starter package | Module 5 |
 | `training-project-module-7.zip` | The Ignition project with module 7 finished, to compare with yours | Module 7 |
 

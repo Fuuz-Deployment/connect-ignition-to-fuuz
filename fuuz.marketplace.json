@@ -11,6 +11,6 @@
     "onprem": { "supported": true,  "minVersion": "2026.12.0", "notes": "Needs a Fuuz Device Gateway and Ignition 8.3 or later" },
     "edge":   { "supported": false, "minVersion": "",          "notes": "" }
   },
-  "package": { "path": "part-1/Connect Ignition to Fuuz Starter@1.1.0.fuuz" },
+  "package": { "path": "part-1/Connect Ignition to Fuuz Starter@1.4.0.fuuz" },
   "dependsOn": []
 }

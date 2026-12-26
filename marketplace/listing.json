@@ -39,7 +39,7 @@
       "Ignition 8.3 or later, with Perspective, the Designer and administrator access. Trial mode works for the course.",
       "A Fuuz environment on 2026.12 or later that you can build in, with a Fuuz Device Gateway",
       "Fuuz Kojo, from the Factory Simulation Suite listing, for the simulated machines",
-      "For part 2: the MES Developer Course app with its starter, solution and andon packages"
+      "For part 2: a Fuuz app with the finished MES Developer Course: built in its labs, or installed from its course, Solution and Andon Add-on packages"
     ],
     "steps": [
       { "text": "Download the course files and unpack the zip. Leave the Ignition project zips inside it packed: Ignition imports them as they are.", "image": "" },

@@ -34,7 +34,9 @@ Both folders have a `subscriptions.graphql`. Use the one from the part you're in
 - The Fuuz module for Ignition, and the Ignition driver on your Fuuz Device Gateway. Module 3 installs both.
 - A Fuuz environment you can build in, on version 2026.12 or later, cloud or on-premise. Use a training or sandbox application.
 - Fuuz Kojo, which supplies the simulated machines. It is part of the Factory Simulation Suite on the Fuuz Marketplace.
-- For part 2: the MES Developer Course app, from the Fuuz Marketplace, with its starter, solution and andon packages.
+- For part 2: a Fuuz app with the finished MES Developer Course. Either you built it in that course's labs, or you install its packages in a new, empty app, in this order: `MES Developer Course` (also on the Fuuz Marketplace), `MES Developer Course Solution`, `MES Developer Course Andon Add-on`. The [MES course's setup guide](https://github.com/Fuuz-Deployment/fuuz-mes-developer-course/blob/main/GETTING-STARTED.md) shows how, in steps 1 to 3 and 7.
+
+**The starter package here has no MES in it.** It holds only the examples for part 1. The MES comes from the MES Developer Course's own packages.
 
 ## Install
 

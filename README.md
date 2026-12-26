@@ -2,7 +2,9 @@
 
 The files you need for the labs of **Connect Ignition to Fuuz**, a hands-on course in the Fuuz LMS. Ignition runs the site. Fuuz runs the operational apps across every site. The course links the two: live tag values in Fuuz, Fuuz data on Ignition screens, and control over what each site can see.
 
-Download one zip, unpack it, and keep it at hand. Each lesson names the file it uses.
+- **Course files:** download the [course files zip](https://github.com/Fuuz-Deployment/connect-ignition-to-fuuz/releases/latest/download/connect-ignition-to-fuuz-course-files.zip), unpack it, and keep it at hand. Each lesson names the file it uses.
+- **Starter package:** install it from the [Fuuz Marketplace](https://marketplace.fuuz.com/apps/connect-ignition-to-fuuz). The zip has a copy.
+- **Fuuz module for Ignition:** open [Fuuz and Ignition](https://www.fuuz.com/platform/ignition) and choose **Get the Ignition module**.
 
 ## What's inside
 

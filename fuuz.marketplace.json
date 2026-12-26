@@ -2,9 +2,9 @@
   "$schema": "https://marketplace.fuuz.com/schema/fuuz.marketplace.v1.json",
   "schemaVersion": 1,
   "id": "connect-ignition-to-fuuz",
-  "name": "Connect Ignition to Fuuz: Course Files",
+  "name": "Connect Ignition to Fuuz",
   "type": "tool",
-  "tagline": "The Ignition projects, tags and Fuuz packages for the course Connect Ignition to Fuuz, in one download.",
+  "tagline": "The starter package for the course Connect Ignition to Fuuz: live Ignition tag values in Fuuz, and a speed target sent back to Ignition.",
   "categories": ["Developer tools", "Manufacturing"],
   "hosting": {
     "cloud":  { "supported": true,  "minVersion": "2026.12.0", "notes": "Needs a Fuuz Device Gateway and Ignition 8.3 or later" },

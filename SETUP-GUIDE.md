@@ -76,26 +76,33 @@ Follow the MES Developer Course's [setup guide](https://github.com/Fuuz-Deployme
 
 ## Step 2: Connect the machines to Ignition
 
-1. In Ignition, add an **OPC UA connection** for M1, M2 and M4:
+1. In Ignition, add an OPC UA connection for M1, M2 and M4:
+   1. Open **Connections → OPC → Connections** and click **Create OPC Connection**.
+   2. Choose **OPC UA Connection** and click **Next**.
+   3. As the **Endpoint URL**, enter `opc.tcp://<Kojo's address>:4841/UA/FoodPlant`, and click **Next**.
+   4. Ignition finds one server, then one endpoint with **Security Policy** and **Security Mode** `None`. Both are already chosen, so click **Next** on each page.
+   5. If Ignition asks **Trust Certificate?**, choose **No** and click **Next**. This connection uses no security, so it doesn't need the certificate.
+   6. On **Confirm Settings**, click **Next**.
+   7. Enter the **Name** `Kojo Food Plant`, and change the **Authentication Type** from **Username** to **Anonymous**.
+   8. Click **Create OPC Connection**. Its status changes to **Connected**.
 
-   | Setting | Value |
-   |---|---|
-   | Name | `Kojo Food Plant` |
-   | Endpoint | `opc.tcp://<Kojo's address>:4841/UA/FoodPlant` |
-   | Security | None |
-   | Sign-in | Anonymous |
+2. Add a device connection for M3:
+   1. Open **Connections → Devices → Connections** and click **Create Device Connection**.
+   2. Choose **Allen-Bradley Logix Driver** and click **Next**. Don't choose **Allen-Bradley ControlLogix (Legacy)**: it's for controllers with older firmware, and this one is newer.
+   3. Enter these settings, and keep the rest as it is:
 
-2. Add a **device connection** for M3, of the type for ControlLogix:
+      | Setting | Value |
+      |---|---|
+      | **Name** | `M3_ControlLogix` |
+      | **Hostname** | `198.18.0.31` |
+      | **Port** | `44818` |
+      | **Slot Number** | `0` |
 
-   | Setting | Value |
-   |---|---|
-   | Name | `M3_ControlLogix` |
-   | Hostname | `198.18.0.31` |
-   | Slot | `0` |
+   4. Click **Create Device Connection**. Its status changes to **Connected**.
 
    The tags look for these two names, so spell them exactly this way.
 
-3. Import the project `line1-project.zip` on the Ignition gateway, and name it `line1`.
+3. Import the project: open **Platform → System → Projects** and click **Import Project**. Click **Choose File...** and pick `line1-project.zip`, enter `line1` as the **Project Name**, and click **Import**.
 4. Open the project in the Designer. In the **Tag Browser**, choose the `default` provider and import `line1-tags.json`, then `line1-mes-tags.json`.
 5. Open `http://<Ignition address>:<port>/data/perspective/client/line1`.
 
@@ -104,7 +111,7 @@ Follow the MES Developer Course's [setup guide](https://github.com/Fuuz-Deployme
 ## Step 3: Link Ignition to Fuuz
 
 1. On the **Fuuz gateway's** page, open **Device Drivers** and install the **Ignition** driver. Do this first, so the gateway can create the device when Ignition connects.
-2. In **Ignition**, open **Platform → Modules**, install `FuuzDriver.modl` and restart Ignition.
+2. In **Ignition**, open **Platform → System → Modules**, install `FuuzDriver.modl` and restart Ignition.
 3. Open **Connections → Fuuz → Gateway Configurations**. Click **Add Manually**, enter the Fuuz gateway's address and port, and click **Add Connection**.
 4. Click **Save**.
 

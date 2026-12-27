@@ -103,8 +103,9 @@ Follow the MES Developer Course's [setup guide](https://github.com/Fuuz-Deployme
    The tags look for these two names, so spell them exactly this way.
 
 3. Import the project: open **Platform → System → Projects** and click **Import Project**. Click **Choose File...** and pick `line1-project.zip`, enter `line1` as the **Project Name**, and click **Import**.
-4. Open the project in the Designer. In the **Tag Browser**, choose the `default` provider and import `line1-tags.json`, then `line1-mes-tags.json`.
-5. Open `http://<Ignition address>:<port>/data/perspective/client/line1`.
+4. Open the project in the Designer. If you don't have the Designer yet, get it from **Home → Designer → Download**.
+5. In the **Tag Browser**, choose the `default` provider, open **More Options** (the three dots) and choose **Import Tags → Direct**. Click **Yes** when asked whether to import to the root. Pick `line1-tags.json`, leave **Collision Policy** at **Abort**, and click **Open**. Import `line1-mes-tags.json` in the same way.
+6. Open `http://<Ignition address>:<port>/data/perspective/client/line1`.
 
 **Check:** the line overview shows four machines, and their counts go up while they run.
 

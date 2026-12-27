@@ -6,6 +6,8 @@ The files you need for the labs of **Connect Ignition to Fuuz**, a hands-on cour
 - **Starter package:** install it from the [Fuuz Marketplace](https://marketplace.fuuz.com/apps/connect-ignition-to-fuuz). The zip has a copy.
 - **Fuuz module for Ignition:** open [Fuuz and Ignition](https://www.fuuz.com/platform/ignition) and choose **Get the Ignition module**.
 
+**Only want the finished line running?** Follow the [setup guide](SETUP-GUIDE.md). It takes you from an empty Fuuz app to a packaging line with four simulated machines.
+
 ## What's inside
 
 ### part-1: for any Fuuz app

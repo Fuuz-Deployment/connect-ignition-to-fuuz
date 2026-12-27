@@ -1,0 +1,289 @@
+# Set up a packaging line with Ignition and Fuuz
+
+This guide takes you from nothing to a working packaging line: four simulated machines, Ignition as the SCADA system, and a manufacturing execution system (MES) in Fuuz. Use it for a demo, a test system or your own practice.
+
+Want to learn how each piece works? Take the course **Connect Ignition to Fuuz** in Fuuz Academy. This guide uses the same files, and follows the same steps as modules 3, 5, 11 and 12.
+
+## What you will have
+
+| Piece | What it does |
+|---|---|
+| **Kojo** | Simulates a filler (M1), a capper (M2), a case packer (M3) and a checkweigher (M4) |
+| **Ignition** | Reads the machines, brings them to one standard, and shows the operator's screens |
+| **Fuuz module for Ignition** | Links Ignition to your Fuuz gateway |
+| **Fuuz Device Gateway** | Connects the site to your Fuuz app |
+| **The MES app in Fuuz** | Tracks states, counts, orders and calls for help |
+
+States, counts and faults go from the machines to the MES. Orders and light colors go back.
+
+## Before you start
+
+You need:
+
+- A computer that can run Kojo and Docker, with administrator rights.
+- **Ignition 8.3 or later**, with Perspective, the Designer and administrator access. Trial mode works.
+- **A new, empty Fuuz app**, and a user who may install packages, edit data flows and create access policies.
+- **The course files:** download the [course files zip](https://github.com/Fuuz-Deployment/connect-ignition-to-fuuz/releases/latest/download/connect-ignition-to-fuuz-course-files.zip) and unpack it. This guide uses the folder `part-2`. Leave `line1-project.zip` packed.
+- **The Fuuz module for Ignition:** open [Fuuz and Ignition](https://www.fuuz.com/platform/ignition) and choose **Get the Ignition module**. The file is `FuuzDriver.modl`.
+
+The easiest setup has Kojo, the Fuuz gateway and Ignition on **one computer**. The case packer's address works only on the computer that runs Kojo.
+
+### Write these down
+
+Fill in the last column as you go.
+
+| What | Where you get it | Yours |
+|---|---|---|
+| Kojo's address, as seen from Ignition | [Addresses](#addresses) | |
+| Fuuz gateway's address and port, as seen from Ignition | [Addresses](#addresses) | |
+| Fuuz gateway user's id | Step 1 | |
+| Ignition device id | Step 4 | |
+| Gateway id | Step 4 | |
+| Gateway device id | Step 4 | |
+
+### Addresses
+
+"As seen from Ignition" matters. In Docker, `localhost` means Ignition's own container, not your computer.
+
+| Where Ignition runs | Kojo's address | Fuuz gateway |
+|---|---|---|
+| In Docker Desktop, on the same computer | `host.docker.internal` | `sims-gateway`, port `5990`, once Ignition's container is on the network `plant-floor` |
+| Directly on the same computer | `localhost` | `localhost`, port `5990` |
+
+If you installed the Fuuz gateway on Windows without Docker, its port is `5500`.
+
+To put Ignition's container on that network:
+
+```
+docker network connect plant-floor <your Ignition container>
+```
+
+If Docker can't find `plant-floor`, run `docker network ls` and use the name that ends in `plant-floor`.
+
+## Step 1: Set up Kojo, the Fuuz gateway and the MES app
+
+Follow the MES Developer Course's [setup guide](https://github.com/Fuuz-Deployment/fuuz-mes-developer-course/blob/main/GETTING-STARTED.md), then come back here:
+
+1. Do its **steps 1 to 4**: your Fuuz app, the course package, Kojo with its simulators, and the gateway. Of the simulators, this guide uses the **Food plant (OPC UA)** and the **ControlLogix**. Give the ControlLogix its addresses, as that guide shows.
+2. Do its **step 7**: install the **Solution** package, then the **Andon Add-on**. You can skip the part about edge flows. In this setup, Ignition does that work.
+3. Do its section **Give the gateway access**. Write down the gateway user's id.
+
+**Check:**
+
+- [ ] Both simulators say **Running** in Kojo.
+- [ ] **Device Gateways** in Fuuz shows your gateway online.
+- [ ] M1's control panel opens at `/mesDevCourse/controlPanel/M1` in your Fuuz app.
+
+## Step 2: Connect the machines to Ignition
+
+1. In Ignition, add an **OPC UA connection** for M1, M2 and M4:
+
+   | Setting | Value |
+   |---|---|
+   | Name | `Kojo Food Plant` |
+   | Endpoint | `opc.tcp://<Kojo's address>:4841/UA/FoodPlant` |
+   | Security | None |
+   | Sign-in | Anonymous |
+
+2. Add a **device connection** for M3, of the type for ControlLogix:
+
+   | Setting | Value |
+   |---|---|
+   | Name | `M3_ControlLogix` |
+   | Hostname | `198.18.0.31` |
+   | Slot | `0` |
+
+   The tags look for these two names, so spell them exactly this way.
+
+3. Import the project `line1-project.zip` on the Ignition gateway, and name it `line1`.
+4. Open the project in the Designer. In the **Tag Browser**, choose the `default` provider and import `line1-tags.json`, then `line1-mes-tags.json`.
+5. Open `http://<Ignition address>:<port>/data/perspective/client/line1`.
+
+**Check:** the line overview shows four machines, and their counts go up while they run.
+
+## Step 3: Link Ignition to Fuuz
+
+1. On the **Fuuz gateway's** page, open **Device Drivers** and install the **Ignition** driver. Do this first, so the gateway can create the device when Ignition connects.
+2. In **Ignition**, open **Platform → Modules**, install `FuuzDriver.modl` and restart Ignition.
+3. Open **Connections → Fuuz → Gateway Configurations**. Click **Add Manually**, enter the Fuuz gateway's address and port, and click **Add Connection**.
+4. Click **Save**.
+
+**Check:** the dot next to the connection is green.
+
+## Step 4: Find your ids
+
+Run these in the Fuuz API Explorer.
+
+1. Find the Ignition device. Use your own Ignition system name:
+
+   ```graphql
+   query {
+     device(where: { name: { _eq: "<your Ignition system name>" } }, first: 1) {
+       edges { node { id name } }
+     }
+   }
+   ```
+
+   The `id` is your **Ignition device id**.
+
+2. Find the record that joins the device to your gateway:
+
+   ```graphql
+   query {
+     deviceGatewayDevice(where: { deviceId: { _eq: "<your Ignition device id>" } }, first: 5) {
+       edges { node { id deviceGatewayId } }
+     }
+   }
+   ```
+
+   The `id` is your **gateway device id**. The `deviceGatewayId` is your **gateway id**.
+
+## Step 5: Send machine data to the MES
+
+1. In Fuuz, install the [MES Developer Course Ignition Add-on](https://marketplace.fuuz.com/apps/mes-developer-course-ignition-add-on) from the Fuuz Marketplace. It adds three flows:
+
+   | Flow | What it does |
+   |---|---|
+   | **Ignition 01 - Standard Signals From Ignition** | Sends states, counts and faults to the MES. Installs switched off |
+   | **Ignition 02 - Order Download Through Ignition** | Writes a loaded order to the machine |
+   | **Ignition 03 - Andon Light Through Ignition** | Sets the machine's light |
+
+2. Open `subscriptions.graphql` from the folder `part-2` in a text editor. Replace every `YOUR_GATEWAY_DEVICE_ID` and `YOUR_GATEWAY_ID` with your own ids. Paste the result into the API Explorer and run it **once**.
+
+   **Check:** the answer lists 27 subscriptions.
+
+3. Open **Ignition 01** in the flow designer. Each Device Subscription node has a note with the name of its subscription. Select that subscription in each node.
+4. Save and deploy the flow.
+5. Switch **off** the flows **Edge 01**, **Edge 02** and **Edge 03**.
+6. Switch **on** **Ignition 01**.
+
+**Only one route may be on at a time.** With Ignition 01 and the Edge flows on together, the MES gets every signal twice.
+
+Your gateway picks up new subscriptions at its next sync, within 15 minutes.
+
+**Check:** in the MES, all four machines show their state.
+
+## Step 6: Send orders and lights to the machines
+
+Fuuz chooses who writes to a machine from its **device links**. The add-on writes to a machine that has a link to Ignition and no primary link.
+
+1. See which links M1 and M2 have now:
+
+   ```graphql
+   query {
+     workunitDevice(where: { workunitId: { _in: ["M1", "M2"] } }, first: 20) {
+       edges { node { id workunitId deviceId primary } }
+     }
+   }
+   ```
+
+2. If a link has `primary: true`, write down its `id`. You need it to go back later. Then clear it:
+
+   ```graphql
+   mutation {
+     updateWorkunitDevice(payload: [
+       { where: { id: "<id of the primary link>" }, update: { primary: false } }
+     ]) { id primary }
+   }
+   ```
+
+   Do this for each primary link. If the list is empty, or no link is primary, go on.
+
+3. Link M1 and M2 to Ignition:
+
+   ```graphql
+   mutation {
+     createWorkunitDevice(payload: [
+       { create: { id: "M1-ignition", workunitId: "M1", deviceId: "<your Ignition device id>", primary: false } }
+       { create: { id: "M2-ignition", workunitId: "M2", deviceId: "<your Ignition device id>", primary: false } }
+     ]) { id }
+   }
+   ```
+
+**Check:** the query from step 1 now shows a link to Ignition for M1 and M2, and `primary: false` on every line.
+
+M3 and M4 take no orders, so they need no link.
+
+## Step 7: Give Ignition's screens access to the MES
+
+The line's Perspective project also has screens that show MES data: open orders, the current shift and a call for help. They ask Fuuz as your **gateway user**, so that user needs access to the data they show.
+
+| Access | Data models |
+|---|---|
+| Read | EdgeMachine, OeeShiftResult, AndonCall, AndonReason, Workunit, State, WorkunitStateHistory, ProductionSetupOutput, WorkOrderProcessDistribution, WorkOrderProcess, WorkOrder, Product, ProductionHistory, Schedule, ScheduleEvent |
+| Create | AndonCall |
+
+Step 1 already gave access to EdgeMachine and OeeShiftResult. Add the rest with an access control policy, or ask your Fuuz administrator to. Module 8 of the course, **Who can see what**, shows how policies work. A change can take up to 15 minutes to arrive.
+
+**Check:** the **MES connection** screen in Ignition says "Connected".
+
+You can skip this step if you only need the machine screens. States, counts, orders and lights work without it.
+
+## Check the whole line
+
+- [ ] **State:** in Kojo, raise an infeed jam on the filler. The MES shows the stop and its reason within about 15 seconds. Clear the alarm.
+- [ ] **Order:** in the MES, release a small order for M1. Sign in on M1's control panel and start the run. In Ignition's Tag Browser, `demo/plant1/line1/m1/Order/Number` shows the order, and `Mes/OrderAck` turns true.
+- [ ] **Counts:** the order's good count in the MES goes up with the filler's. The MES runs a few seconds behind.
+- [ ] **Light:** call for help on M1's control panel. The tag `demo/plant1/line1/m1/Mes/AndonLight` shows a color. Resolve the call, and it goes to `OFF`.
+- [ ] **End:** end the run on the control panel. The order comes off the machine.
+
+## Everyday use
+
+**Starting up.** Start the simulators in Kojo: they don't start by themselves after a restart. On macOS and Linux, give the ControlLogix its addresses again after the computer restarts. Then check the green dot, and watch one count move on each machine.
+
+**Ignition's trial.** Without a license, Ignition stops after 2 hours. Sign in to Ignition and reset the trial to carry on. Use a license for anything people depend on.
+
+**Units and orders.** The MES books units to an order only while one is loaded on the machine.
+
+**Updating the add-on.** A newer version replaces its flows. Select the 27 subscriptions again (step 5), then check that Ignition 01 is on and Edge 01, 02 and 03 are off.
+
+## Keep it safe
+
+- **Use a trusted network.** The link between Ignition and the Fuuz gateway is unencrypted and doesn't check who is calling.
+- **Give the gateway user only what it needs.** Everything Ignition asks of Fuuz runs with that user's access.
+- **Run one Fuuz gateway per gateway user.** When you move a gateway to another computer, stop the old one and make sure it doesn't start again.
+
+## Stuck?
+
+Follow the value from the machine to the MES, and stop at the first point that's wrong.
+
+| What you see | Look here |
+|---|---|
+| M1, M2 and M4 have no values in Ignition | Is the Food plant simulator running? Is the OPC UA connection named `Kojo Food Plant`, and connected? |
+| Ignition finds the OPC UA server, but can't connect to it | The server may give a name that Ignition can't reach. In the connection's settings, enter Kojo's address as the **Host Override** |
+| M3 has no values in Ignition | Is the ControlLogix simulator running? Is the device named `M3_ControlLogix`? Is Ignition on the computer that runs Kojo? |
+| The dot is red | Can Ignition reach the Fuuz gateway's address and port? See [Addresses](#addresses) |
+| The dot is green, but Fuuz has no Ignition device | Is the Ignition driver installed on the Fuuz gateway? |
+| No machine changes in the MES | Is Ignition 01 on, deployed and assigned to your gateway? Does every node have its subscription? Does the gateway user have access (step 1)? |
+| One value stays behind while the others move | Does its node in Ignition 01 have its subscription selected? |
+| Counts go up twice as fast as the machine's | Is Edge 01, 02 or 03 still on? |
+| The subscription request says a record already exists | It ran before. Keep the records you have |
+| An order doesn't reach the machine | Does M1 or M2 still have a primary link (step 6)? Look at the log of Ignition 02 |
+| The light doesn't change | Does the reason for the call have a color and a priority? Look at the log of Ignition 03 |
+| Some requests from Fuuz get no answer, and the same request works a moment later | Is a second Fuuz gateway running somewhere, signed in as the same gateway user? Keep one running |
+| The **MES connection** screen says "Not answering" | Is the dot green? Does the gateway user have the access in step 7? |
+| Everything in Ignition stopped at once | Is Ignition's trial over? |
+
+## Go back to the direct route
+
+The MES course can also read the machines directly, without Ignition. This needs the edge flows and device links from that course's labs. If you never set those up, there is nothing to go back to.
+
+1. Switch **off** Ignition 01.
+2. Switch **on** Edge 01, Edge 02 and Edge 03.
+3. Make each original link primary again, with the ids you wrote down in step 6:
+
+   ```graphql
+   mutation {
+     updateWorkunitDevice(payload: [
+       { where: { id: "<id of the original link>" }, update: { primary: true } }
+     ]) { id primary }
+   }
+   ```
+
+**Check:** all four machines still show their state in the MES, and their counts go up.
+
+## Get help
+
+Ask in the Fuuz Community, or write to sales@fuuz.com.
+
+Ignition is a trademark of Inductive Automation. This guide is made by Fuuz.

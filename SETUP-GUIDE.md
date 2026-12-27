@@ -221,7 +221,7 @@ You can skip this step if you only need the machine screens. States, counts, ord
 
 ## Check the whole line
 
-- [ ] **State:** in Kojo, raise an infeed jam on the filler. The MES shows the stop and its reason within about 15 seconds. Clear the alarm.
+- [ ] **State:** in Kojo, raise an infeed jam on the filler. The MES shows the stop and its reason within about 15 seconds. Clear the alarm. The filler stays held until someone starts it again: in Kojo, open **Tags**, and write `5` (unhold) to `Filler_CommandRequest`. The MES shows it running.
 - [ ] **Order:** in the MES, release a small order for M1. Sign in on M1's control panel and start the run. In Ignition's Tag Browser, `demo/plant1/line1/m1/Order/Number` shows the order, and `Mes/OrderAck` turns true.
 - [ ] **Counts:** the order's good count in the MES goes up with the filler's. The MES runs a few seconds behind.
 - [ ] **Light:** call for help on M1's control panel. The tag `demo/plant1/line1/m1/Mes/AndonLight` shows a color. Resolve the call, and it goes to `OFF`.

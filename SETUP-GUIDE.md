@@ -111,9 +111,9 @@ Follow the MES Developer Course's [setup guide](https://github.com/Fuuz-Deployme
 
 ## Step 3: Link Ignition to Fuuz
 
-1. On the **Fuuz gateway's** page, open **Device Drivers** and install the **Ignition** driver. Do this first, so the gateway can create the device when Ignition connects.
-2. In **Ignition**, open **Platform → System → Modules**, install `FuuzDriver.modl` and restart Ignition.
-3. Open **Connections → Fuuz → Gateway Configurations**. Click **Add Manually**, enter the Fuuz gateway's address and port, and click **Add Connection**.
+1. On the **Fuuz gateway's** page, open **Device Drivers** from the menu on the left. Tick **ignition** and click the download button above the list. The driver is ready when it has an **Installed Version**. Do this first, so the gateway can create the device when Ignition connects.
+2. In **Ignition**, open **Platform → System → Modules** and click **Install or Upgrade Module**. Choose `FuuzDriver.modl` and click **Install Module**. Ignition shows the module's certificate, from **MFGx, LLC**: tick **I accept the module certificate** and click **Accept Certificate**. The module's status says **Pending Restart**, so restart Ignition.
+3. Open **Connections → Fuuz → Gateway Configurations**. Click **Add Manually**. Enter the Fuuz gateway's address under **IP Address** (a name such as `sims-gateway` works there too) and its **Port**, and click **Add Connection**.
 4. Click **Save**.
 
 **Check:** the dot next to the connection is green.
@@ -169,7 +169,13 @@ Run these in the Fuuz API Explorer.
 
 Your gateway picks up new subscriptions at its next sync, within 15 minutes.
 
-**Check:** in the MES, all four machines show their state.
+**Check:** run this twice, about 10 seconds apart. Every machine has a `GOOD_COUNT`, and it goes up:
+
+```graphql
+query { edgeMachine(first: 10) { edges { node { id edgeState } } } }
+```
+
+Don't judge by the states in the MES yet. The course package comes with sample history, so each machine shows a state before the first real one arrives.
 
 ## Step 6: Send orders and lights to the machines
 
@@ -218,10 +224,44 @@ The line's Perspective project also has screens that show MES data: open orders,
 
 | Access | Data models |
 |---|---|
-| Read | EdgeMachine, OeeShiftResult, AndonCall, AndonReason, Workunit, State, WorkunitStateHistory, ProductionSetupOutput, WorkOrderProcessDistribution, WorkOrderProcess, WorkOrder, Product, ProductionHistory, Schedule, ScheduleEvent |
+| Read | EdgeMachine, OeeShiftResult, AndonCall, AndonReason, Workunit, State, WorkunitStateHistory, ProductionSetupOutput, WorkOrderProcessDistribution, WorkOrderProcess, WorkOrder, Product, ProductionHistory, Schedule, ScheduleEvent, Setting |
 | Create | AndonCall |
 
-Step 1 already gave access to EdgeMachine and OeeShiftResult. Add the rest with an access control policy, or ask your Fuuz administrator to. Module 8 of the course, **Who can see what**, shows how policies work. A change can take up to 15 minutes to arrive.
+Step 1 already gave access to EdgeMachine and OeeShiftResult. This policy adds the rest. Put your gateway user's id (step 1) in place of `GATEWAY_USER_ID`, and run it once in the API Explorer. You need administrator access to the app.
+
+```graphql
+mutation {
+  createAccessControlPolicy(payload: [{ create: {
+    id: "ignitionTrainingMesScreens"
+    name: "Ignition Training: MES screens"
+    description: "Lets Ignition's MES screens read orders, shifts and calls, and raise a call for help."
+    policy: { statements: [
+      { effect: "allow", actions: ["graphql:query"], resources: [
+          "graphql:mesDevCourse:mesDevCourseAndon:*"
+          "graphql:resourceManagement:resources:andonReason", "graphql:resourceManagement:resources:andonReason:*", "graphql:resourceManagement:resources:AndonReason:*"
+          "graphql:productionManagement:manufacturing:workunit", "graphql:productionManagement:manufacturing:workunit:*", "graphql:productionManagement:manufacturing:Workunit:*"
+          "graphql:productionManagement:manufacturing:productionHistory", "graphql:productionManagement:manufacturing:productionHistory:*", "graphql:productionManagement:manufacturing:ProductionHistory:*"
+          "graphql:resourceManagement:workunits:state", "graphql:resourceManagement:workunits:state:*", "graphql:resourceManagement:workunits:State:*"
+          "graphql:resourceManagement:workunits:workunitStateHistory", "graphql:resourceManagement:workunits:workunitStateHistory:*", "graphql:resourceManagement:workunits:WorkunitStateHistory:*"
+          "graphql:shopFloorExecution:controlPanels:productionSetupOutput", "graphql:shopFloorExecution:controlPanels:productionSetupOutput:*", "graphql:shopFloorExecution:controlPanels:ProductionSetupOutput:*"
+          "graphql:productionManagement:workOrderManagement:workOrder", "graphql:productionManagement:workOrderManagement:workOrder:*", "graphql:productionManagement:workOrderManagement:WorkOrder:*"
+          "graphql:productionManagement:workOrderManagement:workOrderProcess", "graphql:productionManagement:workOrderManagement:workOrderProcess:*", "graphql:productionManagement:workOrderManagement:WorkOrderProcess:*"
+          "graphql:productionManagement:workOrderManagement:workOrderProcessDistribution", "graphql:productionManagement:workOrderManagement:workOrderProcessDistribution:*", "graphql:productionManagement:workOrderManagement:WorkOrderProcessDistribution:*"
+          "graphql:productionManagement:productDataManagement:product", "graphql:productionManagement:productDataManagement:product:*", "graphql:productionManagement:productDataManagement:Product:*"
+          "graphql:system:scheduling:schedule", "graphql:system:scheduling:schedule:*", "graphql:system:scheduling:Schedule:*"
+          "graphql:system:scheduling:scheduleEvent", "graphql:system:scheduling:scheduleEvent:*", "graphql:system:scheduling:ScheduleEvent:*"
+          "graphql:system:configuration:setting", "graphql:system:configuration:setting:*", "graphql:system:configuration:Setting:*"
+        ], rules: [] }
+      { effect: "allow", actions: ["graphql:create", "graphql:mutate"], resources: ["graphql:mesDevCourse:mesDevCourseAndon:*"], rules: [] }
+    ] }
+  } }]) { id }
+  createUserAccessControlPolicy(payload: [{ create: {
+    id: "ignitionTrainingMesScreens", userId: "GATEWAY_USER_ID", accessControlPolicyId: "ignitionTrainingMesScreens"
+  } }]) { id }
+}
+```
+
+Fuuz checks both the record and each of its fields, so every data model is listed with and without `:*`. Module 8 of the course, **Who can see what**, shows how policies work. A change can take up to 15 minutes to arrive.
 
 **Check:** the **MES connection** screen in Ignition says "Connected".
 
@@ -233,7 +273,7 @@ You can skip this step if you only need the machine screens. States, counts, ord
 - [ ] **Order:** in the MES, release a small order for M1. Sign in on M1's control panel and start the run. In Ignition's Tag Browser, `demo/plant1/line1/m1/Order/Number` shows the order, and `Mes/OrderAck` turns true.
 - [ ] **Counts:** the order's good count in the MES goes up with the filler's. The MES runs a few seconds behind.
 - [ ] **Light:** call for help on M1's control panel. The tag `demo/plant1/line1/m1/Mes/AndonLight` shows a color. Resolve the call, and it goes to `OFF`.
-- [ ] **End:** end the run on the control panel. The order comes off the machine.
+- [ ] **End:** end the run on the control panel. The MES shows no order on M1. In Ignition, `Order/Number` keeps the last order's number until the next one arrives.
 
 ## Everyday use
 

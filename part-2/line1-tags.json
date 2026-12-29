@@ -120,6 +120,15 @@
            "executionRate": 5000
           },
           {
+           "name": "Speed",
+           "tagType": "AtomicTag",
+           "valueSource": "expr",
+           "dataType": "Float4",
+           "expression": "{[.]../Rate/CurrentSpeed}",
+           "executionMode": "FixedRate",
+           "executionRate": 5000
+          },
+          {
            "name": "Heartbeat",
            "tagType": "AtomicTag",
            "valueSource": "expr",
@@ -333,6 +342,28 @@
            }
           }
          ]
+        },
+        {
+         "name": "FromFuuz",
+         "tagType": "Folder",
+         "tags": [
+          {
+           "name": "SpeedTarget",
+           "tagType": "AtomicTag",
+           "valueSource": "memory",
+           "dataType": "Float4",
+           "value": 0.0,
+           "tooltip": "Units a minute, asked for in Fuuz. 0 means none yet. It isn't connected to the machine."
+          },
+          {
+           "name": "Message",
+           "tagType": "AtomicTag",
+           "valueSource": "memory",
+           "dataType": "String",
+           "value": "",
+           "tooltip": "A message from Fuuz for the operator."
+          }
+         ]
         }
        ],
        "parameters": {
@@ -509,6 +540,15 @@
            "executionRate": 5000
           },
           {
+           "name": "Speed",
+           "tagType": "AtomicTag",
+           "valueSource": "expr",
+           "dataType": "Float4",
+           "expression": "{[.]../Rate/CurrentSpeed}",
+           "executionMode": "FixedRate",
+           "executionRate": 5000
+          },
+          {
            "name": "Heartbeat",
            "tagType": "AtomicTag",
            "valueSource": "expr",
@@ -626,6 +666,28 @@
             "bindType": "parameter",
             "binding": "ns=1;s=[{Device}]Heartbeat"
            }
+          }
+         ]
+        },
+        {
+         "name": "FromFuuz",
+         "tagType": "Folder",
+         "tags": [
+          {
+           "name": "SpeedTarget",
+           "tagType": "AtomicTag",
+           "valueSource": "memory",
+           "dataType": "Float4",
+           "value": 0.0,
+           "tooltip": "Units a minute, asked for in Fuuz. 0 means none yet. It isn't connected to the machine."
+          },
+          {
+           "name": "Message",
+           "tagType": "AtomicTag",
+           "valueSource": "memory",
+           "dataType": "String",
+           "value": "",
+           "tooltip": "A message from Fuuz for the operator."
           }
          ]
         }
@@ -757,6 +819,24 @@
            "executionRate": 5000
           },
           {
+           "name": "Speed",
+           "tagType": "AtomicTag",
+           "valueSource": "expr",
+           "dataType": "Float4",
+           "expression": "{[.]../Rate/CurrentSpeed}",
+           "executionMode": "FixedRate",
+           "executionRate": 5000
+          },
+          {
+           "name": "Weight",
+           "tagType": "AtomicTag",
+           "valueSource": "expr",
+           "dataType": "Float4",
+           "expression": "{[.]../Raw/ActualWeight}",
+           "executionMode": "FixedRate",
+           "executionRate": 5000
+          },
+          {
            "name": "Snapshot",
            "tagType": "AtomicTag",
            "valueSource": "expr",
@@ -781,6 +861,28 @@
             "bindType": "parameter",
             "binding": "ns=1;s=ENT-ACME/SITE-DETROIT/AREA-PACKAGING/LINE-FILL1/{Node}/Throughput"
            }
+          }
+         ]
+        },
+        {
+         "name": "FromFuuz",
+         "tagType": "Folder",
+         "tags": [
+          {
+           "name": "SpeedTarget",
+           "tagType": "AtomicTag",
+           "valueSource": "memory",
+           "dataType": "Float4",
+           "value": 0.0,
+           "tooltip": "Units a minute, asked for in Fuuz. 0 means none yet. It isn't connected to the machine."
+          },
+          {
+           "name": "Message",
+           "tagType": "AtomicTag",
+           "valueSource": "memory",
+           "dataType": "String",
+           "value": "",
+           "tooltip": "A message from Fuuz for the operator."
           }
          ]
         }

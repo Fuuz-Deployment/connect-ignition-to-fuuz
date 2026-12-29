@@ -27,8 +27,9 @@ The files you need for the labs of **Connect Ignition to Fuuz**, a hands-on cour
 | `line1-tags.json` | Ignition tags for the line's four machines | Module 11 |
 | `line1-mes-tags.json` | Tags that hold the MES's answers for the line's screens | Module 11 |
 | `line1-project.zip` | The line's Perspective project | Module 11 |
-| `MES Developer Course Ignition Add-on@1.1.0.fuuz` | A Fuuz package: three flows that connect the line to the MES through Ignition | Modules 11 and 12 |
-| `subscriptions.graphql` | The 27 tag subscriptions for the add-on | Module 11 |
+| `MES Developer Course Ignition Add-on@1.2.0.fuuz` | A Fuuz package: flows that connect the line to the MES through Ignition, and seven screens that show the line in Fuuz | Modules 11 and 12 |
+| `subscriptions.graphql` | The 27 tag subscriptions that feed the MES | Module 11 |
+| `screen-subscriptions.graphql` | The 33 tag subscriptions for the line's screens in Fuuz | Module 12 |
 
 Both folders have a `subscriptions.graphql`. Use the one from the part you're in.
 
@@ -49,11 +50,11 @@ The course walks you through every step. In short:
 1. **Tags:** in the Ignition Designer's Tag Browser, choose the `default` provider and import the `.json` file.
 2. **Ignition projects:** import the project `.zip` on the Ignition gateway as it is. Don't unpack it.
 3. **Fuuz packages:** in your Fuuz app, open **System > Configuration > Package Management > Fuuz Packages**, choose **Manual Installation**, and drop the `.fuuz` file under **Install From File**.
-4. **Subscriptions:** replace the two placeholders in the `.graphql` file with your own ids, then run it once in the API Explorer.
+4. **Subscriptions:** replace the placeholders in the `.graphql` file with your own ids, then run it once in the API Explorer.
 
 ## Upgrade
 
-A newer package replaces its flows. Select the tag subscriptions again in the edge flow, then save and deploy it.
+A newer package replaces its flows. For the starter package, select the tag subscriptions again in the edge flow, then save and deploy it. For the Ignition add-on, follow **Updating the add-on** in the [setup guide](SETUP-GUIDE.md#everyday-use).
 
 ## Support
 

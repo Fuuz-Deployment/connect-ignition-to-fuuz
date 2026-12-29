@@ -13,6 +13,7 @@ Want to learn how each piece works? Take the course **Connect Ignition to Fuuz**
 | **Fuuz module for Ignition** | Links Ignition to your Fuuz gateway |
 | **Fuuz Device Gateway** | Connects the site to your Fuuz app |
 | **The MES app in Fuuz** | Tracks states, counts, orders and calls for help |
+| **The Line 1 screens in Fuuz** | Show the line live from Ignition, and send a speed target and a message to the operator |
 
 States, counts and faults go from the machines to the MES. Orders and light colors go back.
 
@@ -148,13 +149,14 @@ Run these in the Fuuz API Explorer.
 
 ## Step 5: Send machine data to the MES
 
-1. In Fuuz, install the [MES Developer Course Ignition Add-on](https://marketplace.fuuz.com/apps/mes-developer-course-ignition-add-on) from the Fuuz Marketplace. It adds three flows:
+1. In Fuuz, install the [MES Developer Course Ignition Add-on](https://marketplace.fuuz.com/apps/mes-developer-course-ignition-add-on) from the Fuuz Marketplace. It adds seven flows and seven screens:
 
    | Flow | What it does |
    |---|---|
    | **Ignition 01 - Standard Signals From Ignition** | Sends states, counts and faults to the MES. Installs switched off |
    | **Ignition 02 - Order Download Through Ignition** | Writes a loaded order to the machine |
    | **Ignition 03 - Andon Light Through Ignition** | Sets the machine's light |
+   | **Ignition 04 to 07** | Serve the Line 1 screens in Fuuz. You set them up in step 8 |
 
 2. Open `subscriptions.graphql` from the folder `part-2` in a text editor. Replace every `YOUR_GATEWAY_DEVICE_ID` and `YOUR_GATEWAY_ID` with your own ids. Paste the result into the API Explorer and run it **once**.
 
@@ -267,12 +269,44 @@ Fuuz checks both the record and each of its fields, so every data model is liste
 
 You can skip this step if you only need the machine screens. States, counts, orders and lights work without it.
 
+## Step 8: Show the line in Fuuz
+
+The add-on has seven screens that show the line in Fuuz, live from Ignition's tags:
+
+| Screen | What it shows |
+|---|---|
+| **Line 1 Overview** | All four machines, and the active alarms |
+| **Line 1 Machine** | One machine in detail, and a form that sends a speed target and a message to its operator |
+| **Line 1 Alarms** | What needs attention now, and why each machine last stopped |
+| **Line 1 Shift** | The current shift so far, from the MES |
+| **Line 1 Work Orders** | What runs, what comes next, and the order each machine received |
+| **Line 1 Call For Help** | Calls for help, with the stack lights |
+| **Ignition Connection** | Whether values arrive, and what Ignition and the MES each know |
+
+They find Ignition through the device links from step 6.
+
+1. Open `screen-subscriptions.graphql` from the folder `part-2`. Replace every `YOUR_GATEWAY_DEVICE_ID` with your own id, and run it **once** in the API Explorer.
+
+   **Check:** the answer lists 33 subscriptions.
+
+2. Open **Ignition 04 - Live Line 1 Values** in the flow designer and select the node **Line 1 Tags**. Under **Configuration**:
+   1. Choose your Ignition device as the **Device**. The driver fields fill in by themselves.
+   2. Choose your gateway as the **Device Gateway**.
+   3. Leave **Device Subscription** at `#`. It means every subscription of that device. If you clear it, you can't choose it again: close the flow without saving and open it again.
+3. Save and deploy.
+4. In the Fuuz menu, open **MES Developer Course → MES Developer Course Ignition → Line 1 Overview**.
+
+Your gateway picks up the new subscriptions at its next sync, within 15 minutes.
+
+**Check:** the four machines show the same states and counts as Ignition's line overview, and the numbers keep moving for more than a minute.
+
 ## Check the whole line
 
 - [ ] **State:** in Kojo, raise an infeed jam on the filler. The MES shows the stop and its reason within about 15 seconds. Clear the alarm. The filler stays held until someone starts it again: in Kojo, open **Tags**, and write `5` (unhold) to `Filler_CommandRequest`. The MES shows it running.
 - [ ] **Order:** in the MES, release a small order for M1. Sign in on M1's control panel and start the run. In Ignition's Tag Browser, `demo/plant1/line1/m1/Order/Number` shows the order, and `Mes/OrderAck` turns true.
 - [ ] **Counts:** the order's good count in the MES goes up with the filler's. The MES runs a few seconds behind.
 - [ ] **Light:** call for help on M1's control panel. The tag `demo/plant1/line1/m1/Mes/AndonLight` shows a color. Resolve the call, and it goes to `OFF`.
+- [ ] **Fuuz to Ignition:** on **Line 1 Machine** in Fuuz, choose M1 and send a speed target of `310` with a short message. Both appear in Ignition under `demo/plant1/line1/m1/FromFuuz`. The machine's speed doesn't change: the operator decides.
 - [ ] **End:** end the run on the control panel. The MES shows no order on M1. In Ignition, `Order/Number` keeps the last order's number until the next one arrives.
 
 ## Everyday use
@@ -283,7 +317,12 @@ You can skip this step if you only need the machine screens. States, counts, ord
 
 **Units and orders.** The MES books units to an order only while one is loaded on the machine.
 
-**Updating the add-on.** A newer version replaces its flows. Select the 27 subscriptions again (step 5), then check that Ignition 01 is on and Edge 01, 02 and 03 are off.
+**Updating the add-on from 1.1.0 to 1.2.0.** The new version brings the Fuuz screens. It replaces the flows, so bring your own choices back:
+
+1. Install the new version. Import the new `line1-tags.json` in the Designer with **Collision Policy** at **Overwrite**, and import `line1-project.zip` again over the project `line1`. If you changed the tags or the project yourself, keep a copy first.
+2. Open the data flow **Ignition 01** and its **Versions** tab. Tick the version in which you selected the 27 subscriptions, click the deploy button and confirm twice. That version works the same as the new one.
+3. Check that Ignition 01 is on, and Edge 01, 02 and 03 are off.
+4. Do [step 8](#step-8-show-the-line-in-fuuz).
 
 ## Keep it safe
 
@@ -308,6 +347,8 @@ Follow the value from the machine to the MES, and stop at the first point that's
 | The subscription request says a record already exists | It ran before. Keep the records you have |
 | An order doesn't reach the machine | Does M1 or M2 still have a primary link (step 6)? Look at the log of Ignition 02 |
 | The light doesn't change | Does the reason for the call have a color and a priority? Look at the log of Ignition 03 |
+| The Fuuz screens show "No data" from the start | Are M1 and M2 linked to Ignition (step 6)? Is the dot green? |
+| The Fuuz screens show values, then "No data" | Does the node **Line 1 Tags** in Ignition 04 have your device, your gateway and `#`, and is that version deployed (step 8)? Have 15 minutes passed since you ran the subscriptions? |
 | Some requests from Fuuz get no answer, and the same request works a moment later | Is a second Fuuz gateway running somewhere, signed in as the same gateway user? Keep one running |
 | The **MES connection** screen says "Not answering" | Is the dot green? Does the gateway user have the access in step 7? |
 | Everything in Ignition stopped at once | Is Ignition's trial over? |
